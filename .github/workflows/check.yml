@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [plain, sanitize, coverage]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build g++-14 cpputest pkg-config clang-tidy cppcheck gcovr doxygen graphviz valgrind
+      - name: Build
+        run: |
+          cmake --preset ${{ matrix.preset }} -DCMAKE_CXX_COMPILER=g++-14
+          cmake --build --preset ${{ matrix.preset }}
+      - name: Tests
+        if: matrix.preset != 'coverage'
+        run: ctest --preset ${{ matrix.preset }}
+      - name: Coverage
+        if: matrix.preset == 'coverage'
+        run: cmake --build --preset coverage --target coverage
+      - name: Analysis, documentation and valgrind
+        if: matrix.preset == 'plain'
+        run: |
+          cmake --build --preset plain --target analyze docs
+          ctest --test-dir build -T memcheck -E "crash|up_to_date" --output-on-failure
