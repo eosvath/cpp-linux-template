@@ -1,0 +1,790 @@
+# The definitions the mocks are made from, by tools/make_syscall_mocks.py.
+#
+# Names and types are those of the Linux manual pages, section 2 (man-pages 6.17), and for calls
+# without a page those of the kernel (7.0). What a mock does with a parameter follows from its type:
+#
+#   int fd                    a value
+#   const char *path          a text
+#   const void buf[count]     that many bytes the call reads; for another type, that many of them
+#   const struct tm *when     one of them the call reads; may be NULL
+#   struct tm *when           what the call writes there
+#   void *addr                an address: what is there is none of the call's business
+#
+# Where that is not the truth, a comment behind the parameter tells it:
+#
+#   /* in */                  the call reads it, though nothing in its type says so
+#   /* in, out */             the call reads it, and writes there
+#   /* in: size bytes */      so many bytes of it, and not one element
+#   /* address */             only the address matters
+
+[functions]  # those that libc has
+void _exit(int status);
+int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+int accept4(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */, int flags);
+int access(const char *path, int mode);
+int acct(const char *path);
+int adjtimex(struct timex *buf /* in, out */);
+unsigned int alarm(unsigned int seconds);
+int bind(int sockfd, const struct sockaddr *addr /* in: addrlen bytes */, socklen_t addrlen);
+int brk(void *addr);
+int chdir(const char *path);
+int chmod(const char *path, mode_t mode);
+int chown(const char *path, uid_t owner, gid_t group);
+int chroot(const char *path);
+int clock_adjtime(clockid_t clk_id, struct timex *buf /* in, out */);
+int clock_getres(clockid_t clockid, struct timespec *res);
+int clock_gettime(clockid_t clockid, struct timespec *tp);
+int clock_nanosleep(clockid_t clockid, int flags, const struct timespec *t, struct timespec *remain);
+int clock_settime(clockid_t clockid, const struct timespec *tp);
+int clone(int (*fn)(void *), void *stack, int flags, void *arg, ...);
+int close(int fd);
+int close_range(unsigned int first, unsigned int last, int flags);
+int connect(int sockfd, const struct sockaddr *addr /* in: addrlen bytes */, socklen_t addrlen);
+ssize_t copy_file_range(int fd_in, off_t *off_in /* in, out */, int fd_out, off_t *off_out /* in, out */, size_t size, unsigned int flags);
+int creat(const char *path, mode_t mode);
+int dup(int oldfd);
+int dup2(int oldfd, int newfd);
+int dup3(int oldfd, int newfd, int flags);
+int epoll_create(int size);
+int epoll_create1(int flags);
+int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event /* in */);
+int epoll_pwait(int epfd, struct epoll_event events[n], int n, int timeout, const sigset_t *sigmask);
+int epoll_pwait2(int epfd, struct epoll_event events[n], int n, const struct timespec *timeout, const sigset_t *sigmask);
+int epoll_wait(int epfd, struct epoll_event events[n], int n, int timeout);
+int eventfd(unsigned int initval, int flags);
+int execve(const char *path, char *const argv[], char *const envp[]);
+int execveat(int dirfd, const char *path, char *const argv[], char *const envp[], int flags);
+int faccessat(int dirfd, const char *path, int mode, int flags);
+int fallocate(int fd, int mode, off_t offset, off_t size);
+int fanotify_init(unsigned int flags, unsigned int event_f_flags);
+int fanotify_mark(int fanotify_fd, unsigned int flags, uint64_t mask, int dirfd, const char *path);
+int fchdir(int fd);
+int fchmod(int fd, mode_t mode);
+int fchmodat(int dirfd, const char *path, mode_t mode, int flags);
+int fchown(int fd, uid_t owner, gid_t group);
+int fchownat(int dirfd, const char *path, uid_t owner, gid_t group, int flags);
+int fcntl(int fd, int op, ...);
+int fdatasync(int fd);
+int fexecve(int fd, char *const argv[], char *const envp[]);
+ssize_t fgetxattr(int fd, const char *name, void value[size], size_t size);
+ssize_t flistxattr(int fd, char *list, size_t size);
+int flock(int fd, int op);
+pid_t fork(void);
+int fremovexattr(int fd, const char *name);
+int fsconfig(int fd, unsigned int cmd, const char *key, const void *value, int aux);
+int fsetxattr(int fd, const char *name, const void value[size], size_t size, int flags);
+int fsmount(int fsfd, unsigned int flags, unsigned int attr_flags);
+int fsopen(const char *fsname, unsigned int flags);
+int fspick(int dirfd, const char *path, unsigned int flags);
+int fstat(int fd, struct stat *statbuf);
+int fstatat(int dirfd, const char *path, struct stat *statbuf, int flags);
+int fstatfs(int fd, struct statfs *buf);
+int fsync(int fd);
+int ftruncate(int fd, off_t length);
+int futimens(int fd, const struct timespec times[2]);
+int futimesat(int dirfd, const char *path, const struct timeval times[2]);
+int getcpu(unsigned int *cpu, unsigned int *node);
+char *getcwd(char buf[size], size_t size);
+ssize_t getdents64(int fd, void dirp[count], size_t count);
+int getdomainname(char name[size], size_t size);
+gid_t getegid(void);
+uid_t geteuid(void);
+gid_t getgid(void);
+int getgroups(int size, gid_t list[size]);
+int gethostname(char *name, size_t size);
+int getitimer(__itimer_which_t which, struct itimerval *curr_value);
+int getpagesize(void);
+int getpeername(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+pid_t getpgid(pid_t pid);
+pid_t getpgrp(void);
+pid_t getpid(void);
+pid_t getppid(void);
+int getpriority(__priority_which_t which, id_t who);
+ssize_t getrandom(void buf[size], size_t size, unsigned int flags);
+int getresgid(gid_t *rgid, gid_t *egid, gid_t *sgid);
+int getresuid(uid_t *ruid, uid_t *euid, uid_t *suid);
+int getrlimit(__rlimit_resource_t resource, struct rlimit *rlim);
+int getrusage(__rusage_who_t who, struct rusage *usage);
+pid_t getsid(pid_t pid);
+int getsockname(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+int getsockopt(int sockfd, int level, int optname, void optval[*optlen], socklen_t *optlen /* in, out */);
+pid_t gettid(void);
+int gettimeofday(struct timeval *tv, void *tz);
+uid_t getuid(void);
+ssize_t getxattr(const char *path, const char *name, void value[size], size_t size);
+int inotify_add_watch(int fd, const char *path, uint32_t mask);
+int inotify_init(void);
+int inotify_init1(int flags);
+int inotify_rm_watch(int fd, int wd);
+int ioctl(int fd, unsigned long op, ...);
+int ioperm(unsigned long from, unsigned long num, int turn_on);
+int iopl(int level);
+int kill(pid_t pid, int sig);
+int klogctl(int type, char *bufp, int size);
+int lchown(const char *path, uid_t owner, gid_t group);
+ssize_t lgetxattr(const char *path, const char *name, void value[size], size_t size);
+int link(const char *oldpath, const char *newpath);
+int linkat(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, int flags);
+int listen(int sockfd, int backlog);
+ssize_t listxattr(const char *path, char *list, size_t size);
+ssize_t llistxattr(const char *path, char *list, size_t size);
+int lremovexattr(const char *path, const char *name);
+off_t lseek(int fd, off_t offset, int whence);
+int lsetxattr(const char *path, const char *name, const void value[size], size_t size, int flags);
+int lstat(const char *path, struct stat *statbuf);
+int madvise(void *addr, size_t size, int advice);
+int memfd_create(const char *name, unsigned int flags);
+int mincore(void *addr, size_t length, unsigned char *vec);
+int mkdir(const char *path, mode_t mode);
+int mkdirat(int dirfd, const char *path, mode_t mode);
+int mknod(const char *path, mode_t mode, dev_t dev);
+int mknodat(int dirfd, const char *path, mode_t mode, dev_t dev);
+int mlock(const void *addr, size_t size);
+int mlock2(const void *addr, size_t size, unsigned int flags);
+int mlockall(int flags);
+void *mmap(void *addr, size_t length, int prot, int flags, int fd, off_t offset);
+int mount(const char *source, const char *target, const char *filesystemtype, unsigned long mountflags, const void *data);
+int mount_setattr(int dirfd, const char *path, unsigned int flags, struct mount_attr *attr /* in: size bytes */, size_t size);
+int move_mount(int from_dirfd, const char *from_path, int to_dirfd, const char *to_path, unsigned int flags);
+int mprotect(void *addr, size_t size, int prot);
+int mq_close(mqd_t mqdes);
+int mq_getattr(mqd_t mqdes, struct mq_attr *attr);
+int mq_notify(mqd_t mqdes, const struct sigevent *sevp);
+mqd_t mq_open(const char *name, int oflag, ...);
+int mq_setattr(mqd_t mqdes, const struct mq_attr *newattr, struct mq_attr *oldattr);
+ssize_t mq_timedreceive(mqd_t mqdes, char msg_ptr[msg_len], size_t msg_len, unsigned int *msg_prio, const struct timespec *abs_timeout);
+int mq_timedsend(mqd_t mqdes, const char msg_ptr[msg_len], size_t msg_len, unsigned int msg_prio, const struct timespec *abs_timeout);
+int mq_unlink(const char *name);
+void *mremap(void *old_address, size_t old_size, size_t new_size, int flags, ...);
+int msgctl(int msqid, int op, struct msqid_ds *buf /* in, out */);
+int msgget(key_t key, int msgflg);
+ssize_t msgrcv(int msqid, void msgp[msgsz], size_t msgsz, long msgtyp, int msgflg);
+int msgsnd(int msqid, const void msgp[msgsz], size_t msgsz, int msgflg);
+int msync(void *addr, size_t length, int flags);
+int munlock(const void *addr, size_t size);
+int munlockall(void);
+int munmap(void *addr, size_t length);
+int name_to_handle_at(int dirfd, const char *path, struct file_handle *handle /* in, out */, int *mount_id, int flags);
+int nanosleep(const struct timespec *duration, struct timespec *rem);
+int nice(int inc);
+int ntp_adjtime(struct timex *buf /* in, out */);
+int open(const char *path, int flags, ...);
+int open_by_handle_at(int mount_fd, struct file_handle *handle /* in */, int flags);
+int open_tree(int dirfd, const char *path, unsigned int flags);
+int openat(int dirfd, const char *path, int flags, ...);
+int openat2(int dirfd, const char *path, const struct open_how *how /* in: size bytes */, size_t size);
+int pause(void);
+int personality(unsigned long persona);
+int pidfd_getfd(int pidfd, int targetfd, unsigned int flags);
+int pidfd_open(pid_t pid, unsigned int flags);
+int pidfd_send_signal(int pidfd, int sig, siginfo_t *info /* in */, unsigned int flags);
+int pipe(int pipefd[2]);
+int pipe2(int pipefd[2], int flags);
+int pkey_alloc(unsigned int flags, unsigned int access_rights);
+int pkey_free(int pkey);
+int pkey_mprotect(void *addr, size_t size, int prot, int pkey);
+int poll(struct pollfd fds[nfds] /* in, out */, nfds_t nfds, int timeout);
+int posix_fadvise(int fd, off_t offset, off_t size, int advice);
+int ppoll(struct pollfd fds[nfds] /* in, out */, nfds_t nfds, const struct timespec *tmo_p, const sigset_t *sigmask);
+int prctl(int op, ...);
+ssize_t pread(int fd, void buf[count], size_t count, off_t offset);
+ssize_t preadv(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset);
+ssize_t preadv2(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset, int flags);
+int prlimit(pid_t pid, enum __rlimit_resource resource, const struct rlimit *new_limit, struct rlimit *old_limit);
+ssize_t process_madvise(int pidfd, const struct iovec iovec[n], size_t n, int advice, unsigned int flags);
+ssize_t process_vm_readv(pid_t pid, const struct iovec local_iov[liovcnt], unsigned long liovcnt, const struct iovec remote_iov[riovcnt], unsigned long riovcnt, unsigned long flags);
+ssize_t process_vm_writev(pid_t pid, const struct iovec local_iov[liovcnt], unsigned long liovcnt, const struct iovec remote_iov[riovcnt], unsigned long riovcnt, unsigned long flags);
+int pselect(int nfds, fd_set *readfds /* in, out */, fd_set *writefds /* in, out */, fd_set *exceptfds /* in, out */, const struct timespec *timeout, const sigset_t *sigmask);
+int pthread_kill(pthread_t thread, int sig);
+int pthread_sigmask(int how, const sigset_t *set, sigset_t *oldset);
+long ptrace(enum __ptrace_request op, ...);
+ssize_t pwrite(int fd, const void buf[count], size_t count, off_t offset);
+ssize_t pwritev(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset);
+ssize_t pwritev2(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset, int flags);
+int quotactl(int op, const char *special, int id, caddr_t addr /* address */);
+ssize_t read(int fd, void buf[count], size_t count);
+ssize_t readahead(int fd, off_t offset, size_t count);
+ssize_t readlink(const char *path, char buf[bufsiz], size_t bufsiz);
+ssize_t readlinkat(int dirfd, const char *path, char buf[bufsiz], size_t bufsiz);
+ssize_t readv(int fd, const struct iovec iov[iovcnt], int iovcnt);
+int reboot(int op);
+ssize_t recv(int sockfd, void buf[size], size_t size, int flags);
+ssize_t recvfrom(int sockfd, void buf[size], size_t size, int flags, struct sockaddr *src_addr, socklen_t *addrlen /* in, out */);
+int recvmmsg(int sockfd, struct mmsghdr msgvec[n] /* in, out */, unsigned int n, int flags, struct timespec *timeout /* in, out */);
+ssize_t recvmsg(int sockfd, struct msghdr *msg /* in, out */, int flags);
+int remap_file_pages(void *addr /* address */, size_t size, int prot, size_t pgoff, int flags);
+int removexattr(const char *path, const char *name);
+int rename(const char *oldpath, const char *newpath);
+int renameat(int olddirfd, const char *oldpath, int newdirfd, const char *newpath);
+int renameat2(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, unsigned int flags);
+int rmdir(const char *path);
+void *sbrk(intptr_t increment);
+int sched_get_priority_max(int policy);
+int sched_get_priority_min(int policy);
+int sched_getaffinity(pid_t pid, size_t cpusetsize, cpu_set_t *mask);
+int sched_getattr(pid_t pid, struct sched_attr *attr, unsigned int size, unsigned int flags);
+int sched_getparam(pid_t pid, struct sched_param *param);
+int sched_getscheduler(pid_t pid);
+int sched_rr_get_interval(pid_t pid, struct timespec *tp);
+int sched_setaffinity(pid_t pid, size_t cpusetsize, const cpu_set_t *mask /* in: cpusetsize bytes */);
+int sched_setattr(pid_t pid, struct sched_attr *attr /* in: size_in(attr) bytes */, unsigned int flags);
+int sched_setparam(pid_t pid, const struct sched_param *param);
+int sched_setscheduler(pid_t pid, int policy, const struct sched_param *param);
+int sched_yield(void);
+int select(int nfds, fd_set *readfds /* in, out */, fd_set *writefds /* in, out */, fd_set *exceptfds /* in, out */, struct timeval *timeout /* in, out */);
+int semctl(int semid, int semnum, int op, ...);
+int semget(key_t key, int nsems, int semflg);
+int semop(int semid, struct sembuf sops[nsops] /* in */, size_t nsops);
+int semtimedop(int semid, struct sembuf sops[nsops] /* in */, size_t nsops, const struct timespec *timeout);
+ssize_t send(int sockfd, const void buf[size], size_t size, int flags);
+ssize_t sendfile(int out_fd, int in_fd, off_t *offset /* in, out */, size_t count);
+int sendmmsg(int sockfd, struct mmsghdr msgvec[n] /* in, out */, unsigned int n, int flags);
+ssize_t sendmsg(int sockfd, const struct msghdr *msg, int flags);
+ssize_t sendto(int sockfd, const void buf[size], size_t size, int flags, const struct sockaddr *dest_addr /* in: addrlen bytes */, socklen_t addrlen);
+int setdomainname(const char name[size], size_t size);
+int setegid(gid_t egid);
+int seteuid(uid_t euid);
+int setfsgid(gid_t fsgid);
+int setfsuid(uid_t fsuid);
+int setgid(gid_t gid);
+int setgroups(size_t size, const gid_t list[size]);
+int sethostname(const char name[size], size_t size);
+int setitimer(__itimer_which_t which, const struct itimerval *new_value, struct itimerval *old_value);
+int setns(int fd, int nstype);
+int setpgid(pid_t pid, pid_t pgid);
+int setpgrp(void);
+int setpriority(__priority_which_t which, id_t who, int prio);
+int setregid(gid_t rgid, gid_t egid);
+int setresgid(gid_t rgid, gid_t egid, gid_t sgid);
+int setresuid(uid_t ruid, uid_t euid, uid_t suid);
+int setreuid(uid_t ruid, uid_t euid);
+int setrlimit(__rlimit_resource_t resource, const struct rlimit *rlim);
+pid_t setsid(void);
+int setsockopt(int sockfd, int level, int optname, const void optval[optlen], socklen_t optlen);
+int settimeofday(const struct timeval *tv, const struct timezone *tz);
+int setuid(uid_t uid);
+int setxattr(const char *path, const char *name, const void value[size], size_t size, int flags);
+void *shmat(int shmid, const void *shmaddr, int shmflg);
+int shmctl(int shmid, int op, struct shmid_ds *buf /* in, out */);
+int shmdt(const void *shmaddr);
+int shmget(key_t key, size_t size, int shmflg);
+int shutdown(int sockfd, int how);
+int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
+int sigaltstack(const stack_t *ss, stack_t *old_ss);
+sighandler_t signal(int signum, sighandler_t handler);
+int signalfd(int fd, const sigset_t *mask, int flags);
+int sigpending(sigset_t *set);
+int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);
+int sigsuspend(const sigset_t *mask);
+int sigtimedwait(const sigset_t *set, siginfo_t *info, const struct timespec *timeout);
+int sigwaitinfo(const sigset_t *set, siginfo_t *info);
+int socket(int domain, int type, int protocol);
+int socketpair(int domain, int type, int protocol, int sv[2]);
+ssize_t splice(int fd_in, off_t *off_in /* in, out */, int fd_out, off_t *off_out /* in, out */, size_t size, unsigned int flags);
+int stat(const char *path, struct stat *statbuf);
+int statfs(const char *path, struct statfs *buf);
+int statx(int dirfd, const char *path, int flags, unsigned int mask, struct statx *statxbuf);
+int swapoff(const char *path);
+int swapon(const char *path, int swapflags);
+int symlink(const char *target, const char *linkpath);
+int symlinkat(const char *target, int newdirfd, const char *linkpath);
+void sync(void);
+int sync_file_range(int fd, off_t offset, off_t nbytes, unsigned int flags);
+int syncfs(int fd);
+int sysinfo(struct sysinfo *info);
+ssize_t tee(int fd_in, int fd_out, size_t size, unsigned int flags);
+int tgkill(pid_t tgid, pid_t tid, int sig);
+time_t time(time_t *tloc);
+int timer_create(clockid_t clockid, struct sigevent *sevp /* in */, timer_t *timerid);
+int timer_delete(timer_t timerid);
+int timer_getoverrun(timer_t timerid);
+int timer_gettime(timer_t timerid, struct itimerspec *curr_value);
+int timer_settime(timer_t timerid, int flags, const struct itimerspec *new_value, struct itimerspec *old_value);
+int timerfd_create(int clockid, int flags);
+int timerfd_gettime(int fd, struct itimerspec *curr_value);
+int timerfd_settime(int fd, int flags, const struct itimerspec *new_value, struct itimerspec *old_value);
+clock_t times(struct tms *buf);
+int truncate(const char *path, off_t length);
+mode_t umask(mode_t mask);
+int umount(const char *target);
+int umount2(const char *target, int flags);
+int uname(struct utsname *buf);
+int unlink(const char *path);
+int unlinkat(int dirfd, const char *path, int flags);
+int unshare(int flags);
+int utime(const char *path, const struct utimbuf *times);
+int utimensat(int dirfd, const char *path, const struct timespec times[2], int flags);
+int utimes(const char *path, const struct timeval times[2]);
+int vhangup(void);
+ssize_t vmsplice(int fd, const struct iovec iov[nr_segs], size_t nr_segs, unsigned int flags);
+pid_t wait(int *wstatus);
+pid_t wait3(int *wstatus, int options, struct rusage *rusage);
+pid_t wait4(pid_t pid, int *wstatus, int options, struct rusage *rusage);
+int waitid(idtype_t idtype, id_t id, siginfo_t *infop, int options);
+pid_t waitpid(pid_t pid, int *wstatus, int options);
+ssize_t write(int fd, const void buf[count], size_t count);
+ssize_t writev(int fd, const struct iovec iov[iovcnt], int iovcnt);
+
+[syscall]  # those that are reached by syscall(SYS_name, ...)
+int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+int accept4(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */, int flags);
+int access(const char *path, int mode);
+int acct(const char *path);
+key_serial_t add_key(const char *type, const char *description, const void payload[size], size_t size, key_serial_t keyring);
+int adjtimex(struct timex *buf /* in, out */);
+unsigned int alarm(unsigned int seconds);
+int arch_prctl(int op, unsigned long *addr /* address */);
+int bind(int sockfd, const struct sockaddr *addr /* in: addrlen bytes */, socklen_t addrlen);
+int bpf(int cmd, union bpf_attr *attr /* in, out: size bytes */, unsigned int size);
+int brk(void *addr);
+int cachestat(unsigned int fd, struct cachestat_range *cstat_range /* in: 16 bytes */, struct cachestat *cstat, unsigned int flags);
+int capget(cap_user_header_t hdrp /* in, out */, cap_user_data_t datap /* out */);
+int capset(cap_user_header_t hdrp /* in */, const cap_user_data_t datap /* in */);
+int chdir(const char *path);
+int chmod(const char *path, mode_t mode);
+int chown(const char *path, uid_t owner, gid_t group);
+int chroot(const char *path);
+int clock_adjtime(clockid_t clk_id, struct timex *buf /* in, out */);
+int clock_getres(clockid_t clockid, struct timespec *res);
+int clock_gettime(clockid_t clockid, struct timespec *tp);
+int clock_nanosleep(clockid_t clockid, int flags, const struct timespec *t, struct timespec *remain);
+int clock_settime(clockid_t clockid, const struct timespec *tp);
+int clone(unsigned long flags, void *stack, int *parent_tid /* address */, int *child_tid /* address */, unsigned long tls);
+long clone3(struct clone_args *cl_args /* in: size bytes */, size_t size);
+int close(int fd);
+int close_range(unsigned int first, unsigned int last, int flags);
+int connect(int sockfd, const struct sockaddr *addr /* in: addrlen bytes */, socklen_t addrlen);
+ssize_t copy_file_range(int fd_in, off_t *off_in /* in, out */, int fd_out, off_t *off_out /* in, out */, size_t size, unsigned int flags);
+int creat(const char *path, mode_t mode);
+int delete_module(const char *name, unsigned int flags);
+int dup(int oldfd);
+int dup2(int oldfd, int newfd);
+int dup3(int oldfd, int newfd, int flags);
+int epoll_create(int size);
+int epoll_create1(int flags);
+int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event /* in */);
+int epoll_pwait(int epfd, struct epoll_event events[n], int n, int timeout, const sigset_t *sigmask);
+int epoll_pwait2(int epfd, struct epoll_event events[n], int n, const struct timespec *timeout, const sigset_t *sigmask);
+int epoll_wait(int epfd, struct epoll_event events[n], int n, int timeout);
+int eventfd(unsigned int count);
+int eventfd2(unsigned int count, int flags);
+int execve(const char *path, char *const argv[], char *const envp[]);
+int execveat(int dirfd, const char *path, char *const argv[], char *const envp[], int flags);
+void exit(int error_code);
+void exit_group(int status);
+int faccessat(int dirfd, const char *path, int mode, int flags);
+int faccessat2(int dirfd, const char *path, int mode, int flags);
+int fadvise64(int fd, off_t offset, size_t len, int advice);
+int fallocate(int fd, int mode, off_t offset, off_t size);
+int fanotify_init(unsigned int flags, unsigned int event_f_flags);
+int fanotify_mark(int fanotify_fd, unsigned int flags, uint64_t mask, int dirfd, const char *path);
+int fchdir(int fd);
+int fchmod(int fd, mode_t mode);
+int fchmodat(int dirfd, const char *path, mode_t mode, int flags);
+int fchmodat2(int dfd, const char *filename, mode_t mode, unsigned int flags);
+int fchown(int fd, uid_t owner, gid_t group);
+int fchownat(int dirfd, const char *path, uid_t owner, gid_t group, int flags);
+int fcntl(int fd, int op, unsigned long arg);
+int fdatasync(int fd);
+ssize_t fgetxattr(int fd, const char *name, void value[size], size_t size);
+int file_getattr(int dfd, const char *filename, struct file_attr *ufattr, size_t usize, unsigned int at_flags);
+int file_setattr(int dfd, const char *filename, const struct file_attr *ufattr /* in: usize bytes */, size_t usize, unsigned int at_flags);
+int finit_module(int fd, const char *param_values, int flags);
+ssize_t flistxattr(int fd, char *list, size_t size);
+int flock(int fd, int op);
+pid_t fork(void);
+int fremovexattr(int fd, const char *name);
+int fsconfig(int fd, unsigned int cmd, const char *key, const void *value, int aux);
+int fsetxattr(int fd, const char *name, const void value[size], size_t size, int flags);
+int fsmount(int fsfd, unsigned int flags, unsigned int attr_flags);
+int fsopen(const char *fsname, unsigned int flags);
+int fspick(int dirfd, const char *path, unsigned int flags);
+int fstat(int fd, struct stat *statbuf);
+int fstatfs(int fd, struct statfs *buf);
+int fsync(int fd);
+int ftruncate(int fd, off_t length);
+long futex(uint32_t *uaddr /* address */, int op, uint32_t val, const struct timespec *timeout, uint32_t *uaddr2 /* address */, uint32_t val3);
+int futex_requeue(const struct futex_waitv waiters[2], unsigned int flags, int nr_wake, int nr_requeue);
+int futex_wait(void *uaddr, unsigned long val, unsigned long mask, unsigned int flags, const struct __kernel_timespec *timeout, clockid_t clockid);
+int futex_waitv(const struct futex_waitv waiters[nr_futexes], unsigned int nr_futexes, unsigned int flags, const struct __kernel_timespec *timeout, clockid_t clockid);
+int futex_wake(void *uaddr, unsigned long mask, int nr, unsigned int flags);
+int futimesat(int dirfd, const char *path, const struct timeval times[2]);
+long get_mempolicy(int *mode, unsigned long nodemask[longs(maxnode)], unsigned long maxnode, void *addr, unsigned long flags);
+long get_robust_list(int pid, struct robust_list_head **head_ptr, size_t *sizep);
+int get_thread_area(void);
+int getcpu(unsigned int *cpu, unsigned int *node);
+char *getcwd(char buf[size], size_t size);
+long getdents(unsigned int fd, struct linux_dirent *dirp, unsigned int count);
+ssize_t getdents64(int fd, void dirp[count], size_t count);
+gid_t getegid(void);
+uid_t geteuid(void);
+gid_t getgid(void);
+int getgroups(int size, gid_t list[size]);
+int getitimer(__itimer_which_t which, struct itimerval *curr_value);
+int getpeername(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+pid_t getpgid(pid_t pid);
+pid_t getpgrp(void);
+pid_t getpid(void);
+pid_t getppid(void);
+int getpriority(__priority_which_t which, id_t who);
+ssize_t getrandom(void buf[size], size_t size, unsigned int flags);
+int getresgid(gid_t *rgid, gid_t *egid, gid_t *sgid);
+int getresuid(uid_t *ruid, uid_t *euid, uid_t *suid);
+int getrlimit(__rlimit_resource_t resource, struct rlimit *rlim);
+int getrusage(__rusage_who_t who, struct rusage *usage);
+pid_t getsid(pid_t pid);
+int getsockname(int sockfd, struct sockaddr *addr, socklen_t *addrlen /* in, out */);
+int getsockopt(int sockfd, int level, int optname, void optval[*optlen], socklen_t *optlen /* in, out */);
+pid_t gettid(void);
+int gettimeofday(struct timeval *tv, void *tz);
+uid_t getuid(void);
+ssize_t getxattr(const char *path, const char *name, void value[size], size_t size);
+int getxattrat(int dfd, const char *pathname, unsigned int at_flags, const char *name, struct xattr_args *uargs /* in: usize bytes */, size_t usize);
+int init_module(void module_image[size] /* in */, unsigned long size, const char *param_values);
+int inotify_add_watch(int fd, const char *path, uint32_t mask);
+int inotify_init(void);
+int inotify_init1(int flags);
+int inotify_rm_watch(int fd, int wd);
+int io_cancel(aio_context_t ctx_id, struct iocb *iocb /* in */, struct io_event *result);
+int io_destroy(aio_context_t ctx_id);
+int io_getevents(aio_context_t ctx_id, long min_nr, long nr, struct io_event *events, struct timespec *timeout /* in */);
+int io_pgetevents(aio_context_t ctx_id, long min_nr, long nr, struct io_event *events, struct __kernel_timespec *timeout /* in */, const struct __aio_sigset *usig /* address */);
+long io_setup(unsigned int nr_events, aio_context_t *ctx_idp);
+int io_submit(aio_context_t ctx_id, long nr, struct iocb *iocbpp[nr] /* in */);
+int io_uring_enter(unsigned int fd, uint32_t to_submit, uint32_t min_complete, uint32_t flags, const void *argp, size_t argsz);
+int io_uring_register(unsigned int fd, unsigned int opcode, void *arg, unsigned int nr_args);
+int io_uring_setup(uint32_t entries, struct io_uring_params *params /* in, out */);
+int ioctl(int fd, unsigned int op, void *argp /* address, out */);
+int ioperm(unsigned long from, unsigned long num, int turn_on);
+int iopl(int level);
+int ioprio_get(int which, int who);
+int ioprio_set(int which, int who, int ioprio);
+int kcmp(pid_t pid1, pid_t pid2, int type, unsigned long idx1, unsigned long idx2);
+long kexec_file_load(int kernel_fd, int initrd_fd, unsigned long cmdline_len, const char cmdline[cmdline_len], unsigned long flags);
+long kexec_load(unsigned long entry, unsigned long nr_segments, struct kexec_segment segments[nr_segments] /* in */, unsigned long flags);
+long keyctl(int op, unsigned long arg2, unsigned long arg3, unsigned long arg4, unsigned long arg5);
+int kill(pid_t pid, int sig);
+int landlock_add_rule(int ruleset_fd, enum landlock_rule_type rule_type, const void *rule_attr, uint32_t flags);
+int landlock_create_ruleset(const struct landlock_ruleset_attr *attr /* in: size bytes */, size_t size, uint32_t flags);
+int landlock_restrict_self(int ruleset_fd, uint32_t flags);
+int lchown(const char *path, uid_t owner, gid_t group);
+ssize_t lgetxattr(const char *path, const char *name, void value[size], size_t size);
+int link(const char *oldpath, const char *newpath);
+int linkat(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, int flags);
+int listen(int sockfd, int backlog);
+int listmount(struct mnt_id_req *req /* in: size_in(req) bytes */, uint64_t mnt_ids[n], size_t n, unsigned long flags);
+int listns(const struct ns_id_req *req /* in: size_in(req) bytes */, uint64_t *ns_ids, size_t nr_ns_ids, unsigned int flags);
+ssize_t listxattr(const char *path, char *list, size_t size);
+int listxattrat(int dfd, const char *pathname, unsigned int at_flags, char *list, size_t size);
+ssize_t llistxattr(const char *path, char *list, size_t size);
+int lookup_dcookie(uint64_t cookie, char buffer[size], size_t size);
+int lremovexattr(const char *path, const char *name);
+off_t lseek(int fd, off_t offset, int whence);
+int lsetxattr(const char *path, const char *name, const void value[size], size_t size, int flags);
+int lsm_get_self_attr(unsigned int attr, struct lsm_ctx *ctx, uint32_t *size /* in, out */, uint32_t flags);
+int lsm_list_modules(uint64_t *ids, uint32_t *size /* in, out */, uint32_t flags);
+int lsm_set_self_attr(unsigned int attr, const struct lsm_ctx *ctx /* in: size bytes */, uint32_t size, uint32_t flags);
+int lstat(const char *path, struct stat *statbuf);
+int madvise(void *addr, size_t size, int advice);
+long map_shadow_stack(unsigned long addr, unsigned long size, unsigned int flags);
+long mbind(void *addr, unsigned long size, int mode, const unsigned long nodemask[longs(maxnode)], unsigned long maxnode, unsigned int flags);
+int membarrier(int cmd, unsigned int flags, int cpu_id);
+int memfd_create(const char *name, unsigned int flags);
+int memfd_secret(unsigned int flags);
+long migrate_pages(int pid, unsigned long maxnode, const unsigned long old_nodes[longs(maxnode)], const unsigned long new_nodes[longs(maxnode)]);
+int mincore(void *addr, size_t length, unsigned char *vec);
+int mkdir(const char *path, mode_t mode);
+int mkdirat(int dirfd, const char *path, mode_t mode);
+int mknod(const char *path, mode_t mode, dev_t dev);
+int mknodat(int dirfd, const char *path, mode_t mode, dev_t dev);
+int mlock(const void *addr, size_t size);
+int mlock2(const void *addr, size_t size, unsigned int flags);
+int mlockall(int flags);
+void *mmap(void *addr, size_t length, int prot, int flags, int fd, off_t offset);
+int modify_ldt(int func, void ptr[bytecount] /* in, out */, unsigned long bytecount);
+int mount(const char *source, const char *target, const char *filesystemtype, unsigned long mountflags, const void *data);
+int mount_setattr(int dirfd, const char *path, unsigned int flags, struct mount_attr *attr /* in: size bytes */, size_t size);
+int move_mount(int from_dirfd, const char *from_path, int to_dirfd, const char *to_path, unsigned int flags);
+long move_pages(int pid, unsigned long count, void *pages[count] /* in */, const int nodes[count], int status[count], int flags);
+int mprotect(void *addr, size_t size, int prot);
+int mq_getsetattr(mqd_t mqdes, const struct mq_attr *newattr, struct mq_attr *oldattr);
+int mq_notify(mqd_t mqdes, const struct sigevent *sevp);
+mqd_t mq_open(const char *name, int oflag, mode_t mode, const struct mq_attr *attr);
+ssize_t mq_timedreceive(mqd_t mqdes, char msg_ptr[msg_len], size_t msg_len, unsigned int *msg_prio, const struct timespec *abs_timeout);
+int mq_timedsend(mqd_t mqdes, const char msg_ptr[msg_len], size_t msg_len, unsigned int msg_prio, const struct timespec *abs_timeout);
+int mq_unlink(const char *name);
+void *mremap(void *old_address, size_t old_size, size_t new_size, int flags, void *new_address);
+int mseal(void *start, size_t len, unsigned long flags);
+int msgctl(int msqid, int op, struct msqid_ds *buf /* in, out */);
+int msgget(key_t key, int msgflg);
+ssize_t msgrcv(int msqid, void msgp[msgsz], size_t msgsz, long msgtyp, int msgflg);
+int msgsnd(int msqid, const void msgp[msgsz], size_t msgsz, int msgflg);
+int msync(void *addr, size_t length, int flags);
+int munlock(const void *addr, size_t size);
+int munlockall(void);
+int munmap(void *addr, size_t length);
+int name_to_handle_at(int dirfd, const char *path, struct file_handle *handle /* in, out */, int *mount_id, int flags);
+int nanosleep(const struct timespec *duration, struct timespec *rem);
+int newfstatat(int dfd, const char *filename, struct stat *statbuf, int flag);
+int open(const char *path, int flags, mode_t mode);
+int open_by_handle_at(int mount_fd, struct file_handle *handle /* in */, int flags);
+int open_tree(int dirfd, const char *path, unsigned int flags);
+int open_tree_attr(int dirfd, const char *path, unsigned int flags, struct mount_attr *attr /* in: size bytes */, size_t size);
+int openat(int dirfd, const char *path, int flags, mode_t mode);
+long openat2(int dirfd, const char *path, struct open_how *how /* in: size bytes */, size_t size);
+int pause(void);
+int perf_event_open(struct perf_event_attr *attr /* in */, pid_t pid, int cpu, int group_fd, unsigned long flags);
+int personality(unsigned long persona);
+int pidfd_getfd(int pidfd, int targetfd, unsigned int flags);
+int pidfd_open(pid_t pid, unsigned int flags);
+int pidfd_send_signal(int pidfd, int sig, siginfo_t *info /* in */, unsigned int flags);
+int pipe(int pipefd[2]);
+int pipe2(int pipefd[2], int flags);
+int pivot_root(const char *new_root, const char *put_old);
+int pkey_alloc(unsigned int flags, unsigned int access_rights);
+int pkey_free(int pkey);
+int pkey_mprotect(void *addr, size_t size, int prot, int pkey);
+int poll(struct pollfd fds[nfds] /* in, out */, nfds_t nfds, int timeout);
+int ppoll(struct pollfd fds[nfds] /* in, out */, nfds_t nfds, const struct timespec *tmo_p, const sigset_t *sigmask);
+int prctl(int op, unsigned long arg2, unsigned long arg3, unsigned long arg4, unsigned long arg5);
+ssize_t pread64(int fd, void buf[count], size_t count, off_t pos);
+ssize_t preadv(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset);
+ssize_t preadv2(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset, int flags);
+int prlimit64(pid_t pid, unsigned int resource, const struct rlimit *new_rlim, struct rlimit *old_rlim);
+ssize_t process_madvise(int pidfd, const struct iovec iovec[n], size_t n, int advice, unsigned int flags);
+int process_mrelease(int pidfd, unsigned int flags);
+ssize_t process_vm_readv(pid_t pid, const struct iovec local_iov[liovcnt], unsigned long liovcnt, const struct iovec remote_iov[riovcnt], unsigned long riovcnt, unsigned long flags);
+ssize_t process_vm_writev(pid_t pid, const struct iovec local_iov[liovcnt], unsigned long liovcnt, const struct iovec remote_iov[riovcnt], unsigned long riovcnt, unsigned long flags);
+int pselect6(int n, fd_set *inp /* in, out */, fd_set *outp /* in, out */, fd_set *exp /* in, out */, struct timespec *tsp /* in, out */, void *sig);
+long ptrace(long op, pid_t pid, void *addr, void *data);
+ssize_t pwrite64(int fd, const void buf[count], size_t count, off_t pos);
+ssize_t pwritev(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset);
+ssize_t pwritev2(int fd, const struct iovec iov[iovcnt], int iovcnt, off_t offset, int flags);
+int quotactl(int op, const char *special, int id, caddr_t addr /* address */);
+int quotactl_fd(int fd, int op, int id, caddr_t addr /* address */);
+ssize_t read(int fd, void buf[count], size_t count);
+ssize_t readahead(int fd, off_t offset, size_t count);
+ssize_t readlink(const char *path, char buf[bufsiz], size_t bufsiz);
+ssize_t readlinkat(int dirfd, const char *path, char buf[bufsiz], size_t bufsiz);
+ssize_t readv(int fd, const struct iovec iov[iovcnt], int iovcnt);
+int reboot(int magic, int magic2, int op, void *arg);
+ssize_t recvfrom(int sockfd, void buf[size], size_t size, int flags, struct sockaddr *src_addr, socklen_t *addrlen /* in, out */);
+int recvmmsg(int sockfd, struct mmsghdr msgvec[n] /* in, out */, unsigned int n, int flags, struct timespec *timeout /* in, out */);
+ssize_t recvmsg(int sockfd, struct msghdr *msg /* in, out */, int flags);
+int remap_file_pages(void *addr /* address */, size_t size, int prot, size_t pgoff, int flags);
+int removexattr(const char *path, const char *name);
+int removexattrat(int dfd, const char *pathname, unsigned int at_flags, const char *name);
+int rename(const char *oldpath, const char *newpath);
+int renameat(int olddirfd, const char *oldpath, int newdirfd, const char *newpath);
+int renameat2(int olddirfd, const char *oldpath, int newdirfd, const char *newpath, unsigned int flags);
+key_serial_t request_key(const char *type, const char *description, const char *callout_info, key_serial_t dest_keyring);
+long restart_syscall(void);
+int rmdir(const char *path);
+int rseq(struct rseq *rseq /* address */, uint32_t rseq_len, int flags, uint32_t sig);
+int rt_sigaction(int sig, const struct sigaction *act, struct sigaction *oact, size_t sigsetsize);
+int rt_sigpending(sigset_t *uset, size_t sigsetsize);
+int rt_sigprocmask(int how, const sigset_t *set, sigset_t *oldset, size_t sigsetsize);
+int rt_sigqueueinfo(pid_t tgid, int sig, siginfo_t *info /* in */);
+int rt_sigsuspend(const sigset_t *unewset, size_t sigsetsize);
+int rt_sigtimedwait(const sigset_t *uthese, siginfo_t *uinfo, const struct timespec *uts, size_t sigsetsize);
+int rt_tgsigqueueinfo(pid_t tgid, pid_t tid, int sig, siginfo_t *info /* in */);
+int sched_get_priority_max(int policy);
+int sched_get_priority_min(int policy);
+int sched_getaffinity(pid_t pid, size_t cpusetsize, cpu_set_t *mask);
+int sched_getattr(pid_t pid, struct sched_attr *attr, unsigned int size, unsigned int flags);
+int sched_getparam(pid_t pid, struct sched_param *param);
+int sched_getscheduler(pid_t pid);
+int sched_rr_get_interval(pid_t pid, struct timespec *tp);
+int sched_setaffinity(pid_t pid, size_t cpusetsize, const cpu_set_t *mask /* in: cpusetsize bytes */);
+int sched_setattr(pid_t pid, struct sched_attr *attr /* in: size_in(attr) bytes */, unsigned int flags);
+int sched_setparam(pid_t pid, const struct sched_param *param);
+int sched_setscheduler(pid_t pid, int policy, const struct sched_param *param);
+int sched_yield(void);
+int seccomp(unsigned int operation, unsigned int flags, void *args);
+int select(int nfds, fd_set *readfds /* in, out */, fd_set *writefds /* in, out */, fd_set *exceptfds /* in, out */, struct timeval *timeout /* in, out */);
+int semctl(int semid, int semnum, int op, unsigned long arg);
+int semget(key_t key, int nsems, int semflg);
+int semop(int semid, struct sembuf sops[nsops] /* in */, size_t nsops);
+int semtimedop(int semid, struct sembuf sops[nsops] /* in */, size_t nsops, const struct timespec *timeout);
+ssize_t sendfile(int out_fd, int in_fd, off_t *offset /* in, out */, size_t count);
+int sendmmsg(int sockfd, struct mmsghdr msgvec[n] /* in, out */, unsigned int n, int flags);
+ssize_t sendmsg(int sockfd, const struct msghdr *msg, int flags);
+ssize_t sendto(int sockfd, const void buf[size], size_t size, int flags, const struct sockaddr *dest_addr /* in: addrlen bytes */, socklen_t addrlen);
+long set_mempolicy(int mode, const unsigned long nodemask[longs(maxnode)], unsigned long maxnode);
+int set_mempolicy_home_node(unsigned long start, unsigned long len, unsigned long home_node, unsigned long flags);
+long set_robust_list(struct robust_list_head *head /* address */, size_t size);
+int set_thread_area(struct user_desc *u_info /* address */);
+pid_t set_tid_address(int *tidptr /* address */);
+int setdomainname(const char name[size], size_t size);
+int setfsgid(gid_t fsgid);
+int setfsuid(uid_t fsuid);
+int setgid(gid_t gid);
+int setgroups(size_t size, const gid_t list[size]);
+int sethostname(const char name[size], size_t size);
+int setitimer(__itimer_which_t which, const struct itimerval *new_value, struct itimerval *old_value);
+int setns(int fd, int nstype);
+int setpgid(pid_t pid, pid_t pgid);
+int setpriority(__priority_which_t which, id_t who, int prio);
+int setregid(gid_t rgid, gid_t egid);
+int setresgid(gid_t rgid, gid_t egid, gid_t sgid);
+int setresuid(uid_t ruid, uid_t euid, uid_t suid);
+int setreuid(uid_t ruid, uid_t euid);
+int setrlimit(__rlimit_resource_t resource, const struct rlimit *rlim);
+pid_t setsid(void);
+int setsockopt(int sockfd, int level, int optname, const void optval[optlen], socklen_t optlen);
+int settimeofday(const struct timeval *tv, const struct timezone *tz);
+int setuid(uid_t uid);
+int setxattr(const char *path, const char *name, const void value[size], size_t size, int flags);
+int setxattrat(int dfd, const char *pathname, unsigned int at_flags, const char *name, const struct xattr_args *uargs /* in: usize bytes */, size_t usize);
+void *shmat(int shmid, const void *shmaddr, int shmflg);
+int shmctl(int shmid, int op, struct shmid_ds *buf /* in, out */);
+int shmdt(const void *shmaddr);
+int shmget(key_t key, size_t size, int shmflg);
+int shutdown(int sockfd, int how);
+int sigaltstack(const stack_t *ss, stack_t *old_ss);
+int signalfd(int ufd, const sigset_t *user_mask, size_t sizemask);
+int signalfd4(int ufd, const sigset_t *user_mask, size_t sizemask, int flags);
+int socket(int domain, int type, int protocol);
+int socketpair(int domain, int type, int protocol, int sv[2]);
+ssize_t splice(int fd_in, off_t *off_in /* in, out */, int fd_out, off_t *off_out /* in, out */, size_t size, unsigned int flags);
+int stat(const char *path, struct stat *statbuf);
+int statfs(const char *path, struct statfs *buf);
+int statmount(struct mnt_id_req *req /* in: size_in(req) bytes */, struct statmount *smbuf, size_t bufsize, unsigned long flags);
+int statx(int dirfd, const char *path, int flags, unsigned int mask, struct statx *statxbuf);
+int swapoff(const char *path);
+int swapon(const char *path, int swapflags);
+int symlink(const char *target, const char *linkpath);
+int symlinkat(const char *target, int newdirfd, const char *linkpath);
+void sync(void);
+int sync_file_range(int fd, off_t offset, off_t nbytes, unsigned int flags);
+int syncfs(int fd);
+int sysfs(int option);
+int sysinfo(struct sysinfo *info);
+int syslog(int type, char *bufp, int size);
+ssize_t tee(int fd_in, int fd_out, size_t size, unsigned int flags);
+int tgkill(pid_t tgid, pid_t tid, int sig);
+time_t time(time_t *tloc);
+int timer_create(clockid_t clockid, struct sigevent *sevp /* in */, timer_t *timerid);
+int timer_delete(timer_t timerid);
+int timer_getoverrun(timer_t timerid);
+int timer_gettime(timer_t timerid, struct itimerspec *curr_value);
+int timer_settime(timer_t timerid, int flags, const struct itimerspec *new_value, struct itimerspec *old_value);
+int timerfd_create(int clockid, int flags);
+int timerfd_gettime(int fd, struct itimerspec *curr_value);
+int timerfd_settime(int fd, int flags, const struct itimerspec *new_value, struct itimerspec *old_value);
+clock_t times(struct tms *buf);
+int tkill(pid_t tid, int sig);
+int truncate(const char *path, off_t length);
+mode_t umask(mode_t mask);
+int umount2(const char *target, int flags);
+int uname(struct utsname *buf);
+int unlink(const char *path);
+int unlinkat(int dirfd, const char *path, int flags);
+int unshare(int flags);
+int uselib(const char *library);
+int userfaultfd(int flags);
+int ustat(dev_t dev, struct ustat *ubuf);
+int utime(const char *path, const struct utimbuf *times);
+int utimensat(int dirfd, const char *path, const struct timespec times[2], int flags);
+int utimes(const char *path, const struct timeval times[2]);
+int vhangup(void);
+ssize_t vmsplice(int fd, const struct iovec iov[nr_segs], size_t nr_segs, unsigned int flags);
+pid_t wait4(pid_t pid, int *wstatus, int options, struct rusage *rusage);
+int waitid(idtype_t idtype, id_t id, siginfo_t *infop, int options);
+ssize_t write(int fd, const void buf[count], size_t count);
+ssize_t writev(int fd, const struct iovec iov[iovcnt], int iovcnt);
+
+[none]  # numbers that have no mock, and why
+afs_syscall      # never implemented
+create_module    # gone since 2.6
+epoll_ctl_old    # never implemented
+epoll_wait_old   # never implemented
+get_kernel_syms  # gone since 2.6
+getpmsg          # never implemented
+nfsservctl       # gone since 3.1
+putpmsg          # never implemented
+query_module     # gone since 2.6
+rseq_slice_yield # has no use from C++, and no definition for programs
+rt_sigreturn     # only the kernel's own signal frames call it
+security         # never implemented
+tuxcall          # never implemented
+uprobe           # only the kernel's own trampolines call it
+uretprobe        # only the kernel's own trampolines call it
+vserver          # never implemented
+_sysctl          # gone since 5.5
+
+[since]  # the first glibc that has it, for those that a system of 2020 may not have
+close_range 2.34
+epoll_pwait2 2.35
+execveat 2.34
+fsconfig 2.36
+fsmount 2.36
+fsopen 2.36
+fspick 2.36
+fstat 2.33
+fstat64 2.33
+fstatat 2.33
+fstatat64 2.33
+gettid 2.30
+getdents64 2.30
+lstat 2.33
+lstat64 2.33
+mknod 2.33
+mknodat 2.33
+mount_setattr 2.36
+move_mount 2.36
+open_tree 2.36
+openat2 2.43
+pidfd_getfd 2.36
+pidfd_open 2.36
+pidfd_send_signal 2.36
+process_madvise 2.36
+sched_getattr 2.41
+sched_setattr 2.41
+stat 2.33
+stat64 2.33
+tgkill 2.30
+
+[same]  # other names of the same function: with 64-bit offsets, and as _FORTIFY_SOURCE calls it
+creat64 = creat
+fallocate64 = fallocate
+fcntl64 = fcntl
+fstat64 = fstat
+fstatat64 = fstatat
+fstatfs64 = fstatfs
+ftruncate64 = ftruncate
+getrlimit64 = getrlimit
+lseek64 = lseek
+lstat64 = lstat
+mmap64 = mmap
+open64 = open
+openat64 = openat
+posix_fadvise64 = posix_fadvise
+pread64 = pread
+prlimit64 = prlimit
+pwrite64 = pwrite
+preadv64 = preadv
+pwritev64 = pwritev
+sendfile64 = sendfile
+setrlimit64 = setrlimit
+stat64 = stat
+statfs64 = statfs
+truncate64 = truncate
+preadv64v2 = preadv2
+pwritev64v2 = pwritev2
+__open_2 = open
+__open64_2 = open
+__openat_2 = openat
+__openat64_2 = openat
+__mq_open_2 = mq_open
+__read_chk = read
+__pread_chk = pread
+__pread64_chk = pread
+__readlink_chk = readlink
+__readlinkat_chk = readlinkat
+__getcwd_chk = getcwd
+__gethostname_chk = gethostname
+__getdomainname_chk = getdomainname
+__getgroups_chk = getgroups
+__poll_chk = poll
+__ppoll_chk = ppoll

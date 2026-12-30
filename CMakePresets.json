@@ -1,0 +1,36 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "plain",
+      "displayName": "Optimised, with debug information",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}
+    },
+    {
+      "name": "sanitize",
+      "displayName": "Address and undefined-behaviour sanitizers",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-sanitize",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "MYPROJECT_SANITIZE": "ON"}
+    },
+    {
+      "name": "coverage",
+      "displayName": "Counts which lines the tests run",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-coverage",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "MYPROJECT_COVERAGE": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "plain", "configurePreset": "plain"},
+    {"name": "sanitize", "configurePreset": "sanitize"},
+    {"name": "coverage", "configurePreset": "coverage"}
+  ],
+  "testPresets": [
+    {"name": "plain", "configurePreset": "plain", "output": {"outputOnFailure": true}},
+    {"name": "sanitize", "configurePreset": "sanitize", "output": {"outputOnFailure": true}},
+    {"name": "coverage", "configurePreset": "coverage", "output": {"outputOnFailure": true}}
+  ]
+}

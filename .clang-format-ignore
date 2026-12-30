@@ -1,0 +1,4 @@
+# Made by tools/make_syscall_mocks.py
+mocks/generated/*
+tests/mocks/functions_test.cpp
+tests/mocks/syscalls_test.cpp

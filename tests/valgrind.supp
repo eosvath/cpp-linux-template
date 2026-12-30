@@ -1,0 +1,74 @@
+# What valgrind says of the tests though nothing of ours is wrong. Each entry
+# names the library's own functions, so that the same mistake made by this
+# project would still be reported. Use:
+#
+#   valgrind --leak-check=full --suppressions=tests/valgrind.supp build/tests/unit_tests
+
+# --- CppUTest gets a few objects of its own from malloc() and gives them to `delete`.
+{
+   cpputest-arguments
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN20CommandLineArguments*
+}
+{
+   cpputest-runner
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN21CommandLineTestRunner*
+}
+{
+   cpputest-mutex
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN11SimpleMutex*
+}
+{
+   cpputest-leak-plugin
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN23MemoryLeakWarningPlugin*
+}
+{
+   cpputest-leak-detector
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN18MemoryLeakDetector*
+}
+{
+   cppumock-named-things
+   Memcheck:Free
+   fun:_ZdlPvm
+   fun:_ZN*Mock*
+}
+
+# --- The tests of the mocks run tests that must fail. These end by a jump, as every failed test
+# does here, over the destructors of CppUTest's texts.
+{
+   tests-that-fail-on-purpose
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect,possible
+   ...
+   fun:*fails_with*
+}
+{
+   tests-that-end-on-purpose
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect,possible
+   ...
+   fun:*ends_there*
+}
+{
+   cpputest-fixture-of-those
+   Memcheck:Free
+   fun:_ZdlPvm
+   ...
+   fun:*ends_there*
+}
+{
+   cpputest-fixture-of-the-others
+   Memcheck:Free
+   fun:_ZdlPvm
+   ...
+   fun:*fails_with*
+}

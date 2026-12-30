@@ -1,0 +1,46 @@
+# Settings that differ from Doxygen's defaults. CMake fills in the @NAMES@.
+PROJECT_NAME           = "@PROJECT_NAME@"
+PROJECT_NUMBER         = @PROJECT_VERSION@
+PROJECT_BRIEF          = "@PROJECT_DESCRIPTION@"
+OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@
+INPUT                  = @PROJECT_SOURCE_DIR@/README.md \
+                         @PROJECT_SOURCE_DIR@/docs \
+                         @PROJECT_SOURCE_DIR@/src \
+                         @PROJECT_SOURCE_DIR@/mocks/syscall_mocks.hpp \
+                         @PROJECT_SOURCE_DIR@/tests/support
+USE_MDFILE_AS_MAINPAGE = @PROJECT_SOURCE_DIR@/README.md
+FILE_PATTERNS          = *.md *.hpp *.cpp
+RECURSIVE              = YES
+STRIP_FROM_PATH        = @PROJECT_SOURCE_DIR@
+STRIP_FROM_INC_PATH    = @PROJECT_SOURCE_DIR@/src @PROJECT_SOURCE_DIR@/mocks @PROJECT_SOURCE_DIR@/tests
+FULL_PATH_NAMES        = YES
+MARKDOWN_ID_STYLE      = GITHUB
+
+# Everything is shown, private and file-local things too: this is the reference
+# of a program and not of a library.
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_ANON_NSPACES   = YES
+JAVADOC_AUTOBRIEF      = YES
+MULTILINE_CPP_IS_BRIEF = NO
+BUILTIN_STL_SUPPORT    = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+
+# A warning is a mistake in a comment: the build fails on it.
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HTML_COLORSTYLE        = AUTO_LIGHT
+HAVE_DOT               = @MYPROJECT_HAVE_DOT@
+DOT_IMAGE_FORMAT       = svg
+CALL_GRAPH             = NO
+INCLUDED_BY_GRAPH      = NO

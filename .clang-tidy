@@ -1,0 +1,36 @@
+# What clang-tidy looks for in src/; run it with `ninja -C build analyze`.
+# Whole families are on, and what is off is off for a reason:
+#   - easily-swappable-parameters, magic-numbers, the pro-bounds and pro-type
+#     families: they object to every system call.
+#   - include-cleaner: does not see through many libraries' headers.
+#   - non-private-member-variables: plain structs of values are meant to be open.
+#   - avoid-const-or-ref-data-members: the few classes that have one live on the stack.
+#   - avoid-pragma-once: every compiler that can build this knows it.
+#   - enum-size: saves three bytes in things of which there is one.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  -bugprone-easily-swappable-parameters,
+  -misc-include-cleaner,
+  -misc-non-private-member-variables-in-classes,
+  -performance-enum-size,
+  -portability-avoid-pragma-once,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-pro-bounds-*,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-vararg
+HeaderFilterRegex: '/src/'
+CheckOptions:
+  # A class that cannot be copied cannot be moved either, unless it says so.
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
