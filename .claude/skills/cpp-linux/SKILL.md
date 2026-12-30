@@ -83,11 +83,21 @@ of `fsync()` with mocks.
 - **Sanitizers** (`-fsanitize=address,undefined`): with every test run while developing.
 - **valgrind** with `--track-origins=yes --track-fds=yes`: for values never set and descriptors never closed.
   A suppression names the library's function, with a line that says why, and is never wider than needed.
+  Where a test forks a copy that ends halfway on purpose, add `--child-silent-after-fork=yes`.
 - **clang-tidy** with whole families on, and a reason beside each check that is off; **cppcheck** with
   `--enable=all --inconclusive --check-level=exhaustive`. Repair the code before thinking of `NOLINT`.
 - **gcov and gcovr**, built with `-O0 -fprofile-update=atomic`: a line that no test runs is a question. Do not
   write tests for the number. Killed programs write no counts, so leave the crash test out.
-- **On a live system**, compare with a second, independent source, to the byte where that can be.
+- **On a live system**, compare with a second, independent source, to the byte where that can be. Read the
+  source before and after your own figure: the figure must lie between, and a sum over hours has no bias.
+- **For hours** (a soak), with random events from a seed that is printed, and one line of JSON after each round
+  with memory, threads and open files. What a short test cannot show is there: slow growth, and rare moments.
+
+When a long run fails, find out first whether the program or the test is wrong, and prove it: ask for the
+same thing many times over, and see whether a figure goes on growing or stops. Growth that stops is not a
+leak. Often it is `malloc()`, which keeps for each thread the memory of its longest answer:
+`MALLOC_ARENA_MAX=2` and a fixed `MALLOC_MMAP_THRESHOLD_` give it back. SQLite keeps a file open that it may
+not close while another connection holds a lock on it. Keep the raw logs that published figures come from.
 
 ## Pitfalls of the build
 
